@@ -5,6 +5,7 @@ import com.banking.bankingapi.dto.RegisterDto;
 import com.banking.bankingapi.model.User;
 import com.banking.bankingapi.repository.TransactionRepository;
 import com.banking.bankingapi.repository.UserRepository;
+import com.banking.bankingapi.security.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -13,10 +14,12 @@ import org.springframework.stereotype.Service;
 public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
 
@@ -37,6 +40,6 @@ public class AuthService {
         if(!passwordEncoder.matches(dto.getPassword(),user.getPasswordHash())){
             throw new RuntimeException("Invalid email or password");
         }
-        return "LOGIN_SUCCESS";
+        return jwtService.generateToken(user.getEmail());
     }
 }
