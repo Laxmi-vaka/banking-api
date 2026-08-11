@@ -1,21 +1,19 @@
 package com.banking.bankingapi.service;
 
 import com.banking.bankingapi.model.Account;
-import com.banking.bankingapi.model.User;
 import com.banking.bankingapi.repository.AccountRepository;
-import com.banking.bankingapi.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 public class AccountService {
     private final AccountRepository accountRepository;
-    private final UserRepository userRepository;
 
-    public AccountService(AccountRepository accountRepository, UserRepository userRepository){
+    public AccountService(AccountRepository accountRepository){
         this.accountRepository = accountRepository;
-        this.userRepository = userRepository;
 
     }
 
@@ -24,10 +22,17 @@ public class AccountService {
         account.setAccountNumber(generateAccountNumber());
         account.setAccountType(accountType);
         account.setBalance(BigDecimal.ZERO);
+        return accountRepository.save(account);
 
-        User user = userRepository.findById(UserId)
-                .orElseThrow(()-> new RuntimeException("User not found"));
-        account.setUser(user);
-
+    }
+    public List<Account> getAccountByUserId(Long userId){
+        return accountRepository.findByUserId(userId);
+    }
+    public Account getAccountByAccountNumber(String accountNumber){
+        return accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+    }
+    private String generateAccountNumber(){
+        return UUID.randomUUID().toString().replace("-","").substring(0,12).toUpperCase();
     }
 }
